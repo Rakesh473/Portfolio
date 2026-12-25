@@ -18,5 +18,6 @@ export default async function AdminPage() {
   if (!signedIn(owner, (await cookies()).get(cookieName)?.value)) {
     return <SignIn name={site.name} initials={site.initials} />;
   }
-  return <Editor initial={site} version={revision(site)} temporary={!remote && owner.temporary !== false && existsSync(starter)} />;
+  return <Editor initial={site} version={revision(site)} githubEnabled={!!process.env.PORTFOLIO_GITHUB_TOKEN?.trim()}
+    temporary={!remote && owner.temporary !== false && existsSync(starter)} />;
 }
