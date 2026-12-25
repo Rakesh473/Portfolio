@@ -1,8 +1,26 @@
 {
+  "chipPlacement": {
+    "desktop": {
+      "size": 100,
+      "x": 0,
+      "y": 0,
+      "rotation": 0,
+      "pitch": 0,
+      "yaw": 0
+    },
+    "mobile": {
+      "size": 100,
+      "x": 0,
+      "y": 0,
+      "rotation": 0,
+      "pitch": 0,
+      "yaw": 0
+    }
+  },
   "chip": {
     "text": "",
-    "subtitle": "V L S I   /   R T L",
-    "marking": "ECE  •  QFP",
+    "subtitle": "V L S I   /   IoT",
+    "marking": "ECE ",
     "face": "#323234",
     "metal": "#e2b578",
     "lettering": "#efc081",
