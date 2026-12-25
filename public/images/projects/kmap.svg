@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" width="640" height="340">
+<defs>
+  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 32V0H32" fill="none" stroke="#cdaf7c" opacity=".17"/></pattern>
+  <radialGradient id="glow"><stop stop-color="#443323"/><stop offset="1" stop-color="#131314"/></radialGradient>
+</defs>
+<rect width="640" height="340" fill="url(#glow)"/><rect width="640" height="340" fill="url(#grid)"/>
+<g stroke="#c8995a" stroke-width="1.4"><path d="M24 32h16m-8 -8v16m568 -8h16m-8 -8v16m0 256v16m-8 -8h16M24 304h16m-8 -8v16"/></g>
+<text x="59" y="309" font-size="15" font-family="monospace" fill="#dbb787" letter-spacing="2">02   /   LOGIC</text>
+<g stroke="#ecc48f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none"><g transform="translate(200,62)">
+<path d="M0 0V216M0 0H240" opacity=".55" stroke-width="1.5"/>
+<path d="M60 0V216M0 54H240" opacity=".55" stroke-width="1.5"/>
+<path d="M120 0V216M0 108H240" opacity=".55" stroke-width="1.5"/>
+<path d="M180 0V216M0 162H240" opacity=".55" stroke-width="1.5"/>
+<path d="M240 0V216M0 216H240" opacity=".55" stroke-width="1.5"/>
+<rect x="68" y="7" width="104" height="94" rx="24" fill="#d5964e" fill-opacity=".1"/>
+<rect x="125" y="59" width="110" height="152" rx="23" stroke="#84b8a6" fill="#84b8a6" fill-opacity=".13"/>
+<g fill="#ffdfb1" stroke="none" font-size="23" text-anchor="middle" font-family="monospace">
+<text x="30" y="36">0</text>
+<text x="90" y="36">1</text>
+<text x="150" y="36">1</text>
+<text x="210" y="36">0</text>
+<text x="30" y="90">0</text>
+<text x="90" y="90">1</text>
+<text x="150" y="90">1</text>
+<text x="210" y="90">1</text>
+<text x="30" y="144">0</text>
+<text x="90" y="144">0</text>
+<text x="150" y="144">1</text>
+<text x="210" y="144">1</text>
+<text x="30" y="198">0</text>
+<text x="90" y="198">0</text>
+<text x="150" y="198">1</text>
+<text x="210" y="198">1</text>
+<text font-size="15" x="30" y="-14">00</text><text font-size="15" x="-23" y="32">00</text>
+<text font-size="15" x="90" y="-14">01</text><text font-size="15" x="-23" y="86">01</text>
+<text font-size="15" x="150" y="-14">11</text><text font-size="15" x="-23" y="140">11</text>
+<text font-size="15" x="210" y="-14">10</text><text font-size="15" x="-23" y="194">10</text>
+</g></g></g>
+</svg>
