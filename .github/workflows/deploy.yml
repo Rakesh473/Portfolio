@@ -2,6 +2,7 @@ name: Validate and deploy
 on:
   push:
     branches: ["**"]
+    paths-ignore: ["content/**"]
   pull_request:
     types: [opened, synchronize, reopened]
   workflow_dispatch:
