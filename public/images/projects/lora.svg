@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" width="640" height="340">
+<defs>
+  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 32V0H32" fill="none" stroke="#cdaf7c" opacity=".17"/></pattern>
+  <radialGradient id="glow"><stop stop-color="#443323"/><stop offset="1" stop-color="#131314"/></radialGradient>
+</defs>
+<rect width="640" height="340" fill="url(#glow)"/><rect width="640" height="340" fill="url(#grid)"/>
+<g stroke="#c8995a" stroke-width="1.4"><path d="M24 32h16m-8 -8v16m568 -8h16m-8 -8v16m0 256v16m-8 -8h16M24 304h16m-8 -8v16"/></g>
+<text x="59" y="309" font-size="15" font-family="monospace" fill="#dbb787" letter-spacing="2">01   /   RF</text>
+<g stroke="#ecc48f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none"><g transform="translate(320,100)">
+<path d="M-75 160H75M-53 160L0 10 53 160M-39 119H39L-26 81H26L-39 119M-53 160L39 119M53 160L-39 119"/>
+<circle r="10" fill="#f6ce90"/>
+<path opacity="1" d="M-32 -25 q-21 25 0 50 M32 -25 q21 25 0 50"/>
+<path opacity="0.825" d="M-56 -38 q-38 38 0 76 M56 -38 q38 38 0 76"/>
+<path opacity="0.65" d="M-80 -51 q-55 51 0 102 M80 -51 q55 51 0 102"/>
+<path opacity="0.4750000000000001" d="M-104 -64 q-72 64 0 128 M104 -64 q72 64 0 128"/>
+<path opacity="0.30000000000000004" d="M-128 -77 q-89 77 0 154 M128 -77 q89 77 0 154"/>
+</g><path d="M64 233h52l12 -14 14 29 14 -73 14 98 13 -54 10 14h57m140 0h62l14 -14 14 29 14 -73 14 98 13 -54 10 14h45" opacity=".67" stroke-width="1.6"/></g>
+</svg>
