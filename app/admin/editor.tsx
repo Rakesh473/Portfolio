@@ -32,7 +32,9 @@ function cleanLines(data: Site) {
   };
 }
 
-export function Editor({ initial, version, temporary }: { initial: Site; version: string; temporary: boolean }) {
+export function Editor({ initial, version, temporary, githubEnabled }: {
+  initial: Site; version: string; temporary: boolean; githubEnabled: boolean;
+}) {
   const [mode, setMode] = useState<"light" | "dark">("dark");
   const [width, setWidth] = useState(1440);
   const [preview, showPreview] = useState(false);
@@ -44,6 +46,7 @@ export function Editor({ initial, version, temporary }: { initial: Site; version
   const [starter, setStarter] = useState(temporary);
   const [pending, setPending] = useState(false);
   const [error, report] = useState("");
+  const [sync, setSync] = useState<"disabled" | "complete" | "failed" | undefined>();
   const dirty = JSON.stringify(data) !== JSON.stringify(saved);
 
   useEffect(() => {
@@ -80,6 +83,12 @@ export function Editor({ initial, version, temporary }: { initial: Site; version
     report("");
     try {
       const form = new FormData();
+      if (!dirty) {
+        form.set("revision", revision);
+        const result = await request("sync", form);
+        setSync(result.sync);
+        return;
+      }
       form.set("site", JSON.stringify(cleanLines(data)));
       form.set("revision", revision);
       for (const path of mediaPaths(data)) {
@@ -89,6 +98,7 @@ export function Editor({ initial, version, temporary }: { initial: Site; version
       const size = Array.from(form.values()).reduce((sum, v) => sum + (typeof v === "string" ? new Blob([v]).size : v.size), 0);
       if (size > 4 * 1024 ** 2) throw Error("Save smaller batches of files, up to 4 MB total.");
       const result = await request("save", form);
+      setSync(result.sync);
       setSaved(result.site);
       edit(result.site);
       setRevision(result.revision);
@@ -265,9 +275,12 @@ export function Editor({ initial, version, temporary }: { initial: Site; version
     {preview && <LivePreview width={width} setWidth={setWidth} mode={mode} data={cleanLines(data)} files={files} section={section} close={() => showPreview(false)}/>}
     <div className="save-bar">
       {error ? <span role="alert">{error}</span> :
-        <span role="status">{dirty ? "Unsaved changes" : <><Check size={16}/>Changes saved</>}</span>}
+        <span role="status">{pending ? "Saving…" : dirty ? "Unsaved changes" :
+          sync === "failed" ? "Saved. GitHub sync failed." :
+          sync === "disabled" ? "Saved. GitHub sync is off." :
+          sync === "complete" ? "Saved and synced to GitHub" : <><Check size={16}/>Changes saved</>}</span>}
       {dirty && <button onClick={discard} disabled={pending}>Discard</button>}
-      <button className="button primary" onClick={persist} disabled={!dirty || pending}><Save size={16}/>{pending ? "Saving…" : "Save changes"}</button>
+      <button className="button primary" onClick={persist} disabled={pending || (!dirty && !githubEnabled)}><Save size={16}/>{pending ? "Saving…" : dirty || !githubEnabled ? "Save changes" : sync === "failed" ? "Retry sync" : "Sync to GitHub"}</button>
     </div>
   </div>;
 }
