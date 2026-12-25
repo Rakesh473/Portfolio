@@ -33,3 +33,12 @@ Set the repository variable `PREVIEW_MODE` to `reviewed` to request a preview af
 4. Save an edit and refresh the public URL. Content and new uploads are stored in Redis. Keep the original content folder in future releases for any files still referenced from the first build. The database takes precedence over the bundled text after the first cloud save. Old uploads continue to use storage. Monitor database quotas and keep backups.
 
 Preview deployments use bundled content with no editor or email delivery. Keep production secrets out of previews. Local editing uses the same database as production whenever your local Redis credentials point to that database.
+
+## Automatic GitHub commits
+
+1. Create a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) for Rakesh473. Under Only select repositories choose Portfolio. Grant Contents read and write, with the default metadata access. Leave Actions, Workflows and administration permissions off. Set an expiration and renew the token before it expires.
+2. Save the value as the server-only secret `PORTFOLIO_GITHUB_TOKEN` in Vercel Production before the first deployment. To enable real commits from your laptop too, set it in the ignored `.env.local` and restart the server. Local testing with the token publishes real changes. Never put it in tracked files, client variables or Preview.
+3. In the editor, choose Sync to GitHub to backfill existing content. Save changes automatically commits the validated public profile and uploaded files to `main`. Unchanged content creates no commit. Passwords, sessions, messages and unsaved previews are excluded. All saved portfolio data, including hidden sections, is public in Git history. Removing an upload from the current version cannot erase past commits.
+4. The editor saves to storage first. If GitHub fails, use Retry sync or reopen the editor and select Sync to GitHub. Check token expiry, repository permissions and branch rules if failures persist. Recovery syncs the latest saved snapshot. It does not replay missed intermediate edits. Avoid concurrent manual changes to `content/site.json` and the managed UUID files in `content/media/`. Pull main before making code changes.
+
+Admin commits include `[skip ci]`. The push workflow also ignores content-only changes. Keep Vercel Git integration disconnected. Redis serves edits immediately without a rebuild. GitHub copies are public backups and bundled defaults. A deployed site needs the updated application code and token before it can sync.
