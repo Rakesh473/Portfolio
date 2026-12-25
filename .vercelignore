@@ -1,0 +1,8 @@
+.qa/
+.env*
+.github/
+.portfolio-admin/
+content/*.tmp
+docs/
+tests/
+*.log
