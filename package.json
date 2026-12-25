@@ -1,0 +1,44 @@
+{
+  "name": "ece-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "admin:setup": "tsx scripts/admin.ts",
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10",
+    "@react-three/fiber": "^9",
+    "geist": "^1",
+    "lucide-react": "latest",
+    "next": "16.5.3",
+    "nodemailer": "^11.1.0",
+    "react": "^19",
+    "react-dom": "^19",
+    "server-only": "^0.0.1",
+    "three": "latest",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^22",
+    "@types/nodemailer": "^8.0.2",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "latest",
+    "eslint": "^9",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "^4",
+    "tsx": "^4",
+    "typescript": "6.0.3"
+  },
+  "optionalDependencies": {
+    "@vercel/vc-native-linux-x64": "69.10.0",
+    "@vercel/vc-native-win32-x64": "69.10.0"
+  }
+}
