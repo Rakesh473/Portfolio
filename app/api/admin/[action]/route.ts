@@ -2,6 +2,9 @@ import { commit, enabled, limited, owner, redis, remote } from "@/lib/server/rem
 import { cookies } from "next/headers";
 import { existsSync, mkdirSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { readFile } from "node:fs/promises";
+import { commitPortfolio } from "@/lib/server/github";
+import type { Site } from "@/types/site";
 import { attachments, contentPath, mediaDir, snapshot, revision } from "@/lib/server/content";
 import { atomicWrite, cookieName, derive, lifetime, matches, privateDir, signedIn, starter, startSession } from "@/lib/server/owner";
 import { siteSchema } from "@/lib/validations/site";
@@ -18,6 +21,21 @@ function validFile(name: string, bytes: Buffer) {
     case ".jpg": return bytes.subarray(0, 3).toString("hex") === "ffd8ff";
     case ".webp": return bytes.subarray(0, 4).toString() === "RIFF" && bytes.subarray(8, 12).toString() === "WEBP";
     default: return false;
+  }
+}
+
+async function saved(site: Site) {
+  const version = revision(site);
+  const token = process.env.PORTFOLIO_GITHUB_TOKEN?.trim();
+  if (!token) return Response.json({ site, revision: version, sync: "disabled" });
+  try {
+    await commitPortfolio(site, token, async name => {
+      const encoded = remote && await redis("GET", "portfolio:media:" + name);
+      return encoded ? Buffer.from(String(encoded), "base64") : readFile(path.join(mediaDir, name));
+    }, async () => revision((await snapshot()).data) === version);
+    return Response.json({ site, revision: version, sync: "complete" });
+  } catch {
+    return Response.json({ site, revision: version, sync: "failed" });
   }
 }
 
@@ -53,13 +71,13 @@ async function save(form: FormData, original: string) {
       "if redis.call('GET',KEYS[1]) ~= ARGV[1] or (redis.call('GET',KEYS[2]) or '') ~= ARGV[2] then return 0 end redis.call('SET',KEYS[2],ARGV[3]) return 1",
       "2", "portfolio:owner", "portfolio:site", original, String(prior ?? ""), JSON.stringify(data));
     if (!ok) return error("Session or content changed. Reload the editor.", 409);
-    return Response.json({ site: data, revision: revision(data) });
+    return saved(data);
   }
   if (uploads.size) mkdirSync(mediaDir, { recursive: true });
   for (const [name, bytes] of uploads) writeFileSync(path.join(mediaDir, name), bytes, { flag: "wx" });
   atomicWrite(path.join(privateDir, "previous.json"), JSON.stringify(current, null, 2));
   atomicWrite(contentPath, JSON.stringify(data, null, 2) + "\n");
-  return Response.json({ site: data, revision: revision(data) });
+  return saved(data);
 }
 
 export async function POST(req: Request, ctx: RouteContext<"/api/admin/[action]">) {
@@ -86,6 +104,11 @@ export async function POST(req: Request, ctx: RouteContext<"/api/admin/[action]"
       return Response.json({ ok: true });
     }
     const form = await req.formData();
+    if (action === "sync") {
+      const current = (await snapshot()).data;
+      if (form.get("revision") !== revision(current)) return error("Reload to sync the latest edits.", 409);
+      return await saved(current);
+    }
     if (action === "save") return await save(form, original);
     if (action !== "login" && action !== "password") return error("Unknown request.", 404);
     attempts = attempts.filter(t => t > Date.now() - 60_000);
