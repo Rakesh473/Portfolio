@@ -1,0 +1,97 @@
+name: Validate and deploy
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Check portfolio
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  preview:
+    needs: validate
+    # A Hobby team token can also deploy production. Require review before releasing it.
+    environment: preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: >-
+      vars.PREVIEW_MODE == 'reviewed' &&
+      github.actor != 'dependabot[bot]' &&
+      ((github.event_name == 'push' && github.ref != 'refs/heads/main' && !github.event.deleted) ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
+    concurrency:
+      group: preview-${{ github.event.pull_request.head.sha || github.sha }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - name: Create preview in the portfolio project
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          : "${VERCEL_TOKEN:?Missing preview token}" "${VERCEL_ORG_ID:?Missing preview team}" "${VERCEL_PROJECT_ID:?Missing preview project}"
+          cli=./node_modules/@vercel/vc-native-linux-x64/bin/vercel
+          chmod +x "$cli"
+          "$cli" deploy --environment preview --yes --token="$VERCEL_TOKEN"
+
+  production:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    concurrency:
+      group: portfolio-production
+      cancel-in-progress: false
+    # Public repos fail closed until the reviewer gate is configured.
+    if: >-
+      github.ref == 'refs/heads/main' && !github.event.deleted &&
+      ((github.event_name == 'push' && vars.PRODUCTION_MODE == 'reviewed') ||
+      (github.event_name == 'workflow_dispatch' && github.event.repository.private &&
+      vars.PRODUCTION_MODE != 'reviewed'))
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - name: Deploy main to production
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          : "${VERCEL_TOKEN:?Missing production token}" "${VERCEL_ORG_ID:?Missing production team}" "${VERCEL_PROJECT_ID:?Missing production project}"
+          cli=./node_modules/@vercel/vc-native-linux-x64/bin/vercel
+          chmod +x "$cli"
+          "$cli" --prod --yes --token="$VERCEL_TOKEN"
